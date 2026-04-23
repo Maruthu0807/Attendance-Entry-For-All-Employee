@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkForce Pro — Enterprise Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ── Reset & Base ─────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent: #1D9E75;
+  --accent-dark: #0F6E56;
+  --accent-light: #E1F5EE;
+  --accent-mid: #5DCAA5;
+  --bg: #F4F2EE;
+  --surface: #FDFCFB;
+  --surface2: #F0EDE8;
+  --border: rgba(0,0,0,.08);
+  --border2: rgba(0,0,0,.13);
+  --text: #1A1815;
+  --text2: #5C5750;
+  --text3: #9B948C;
+  --danger: #C94040;
+  --danger-light: #FDF0F0;
+  --warn: #B06A1A;
+  --warn-light: #FDF4E7;
+  --info: #1A5FA8;
+  --info-light: #EEF4FD;
+  --purple: #5048B8;
+  --purple-light: #EEEDFE;
+  --sidebar-w: 230px;
+  --header-h: 60px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow: 0 1px 3px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.05);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --serif: 'Fraunces', serif;
+  --transition: .18s ease;
+}
+
+.dark-mode {
+  --bg: #111210;
+  --surface: #191917;
+  --surface2: #212120;
+  --border: rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.12);
+  --text: #F0EDE8;
+  --text2: #9B948C;
+  --text3: #5C5750;
+  --accent-light: #0F2D22;
+  --danger-light: #2A1010;
+  --warn-light: #261808;
+  --info-light: #0E1E32;
+  --purple-light: #1A1840;
+  --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.25);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+}
+
+html { font-size: 14px; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow: hidden;
+}
+
+/* ── Scrollbar ─────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ── Layout Shell ──────────────────── */
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sidebar ───────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width var(--transition), background var(--transition);
+  z-index: 50;
+}
+
+.sb-logo {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; }
+
+.logo-text {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.sb-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.nav-section {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  padding: 12px 10px 5px;
+  margin-top: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 13.5px;
+  color: var(--text2);
+  position: relative;
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+
+.nav-item.active {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-color: rgba(29,158,117,.15);
+  font-weight: 500;
+}
+
+.nav-item svg {
+  width: 16px; height: 16px;
+  stroke: currentColor; fill: none; stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: var(--mono);
+}
+
+.sb-user {
+  border-top: 1px solid var(--border);
+  padding: 14px;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all var(--transition);
+  border: 1px solid var(--border);
+}
+
+.user-card:hover { border-color: var(--border2); }
+
+.user-av {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1; }
+.user-role { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+.user-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: auto; flex-shrink: 0; }
+
+/* ── Main ──────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── Header ────────────────────────── */
+.header {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  flex-shrink: 0;
+  transition: background var(--transition);
+}
+
+.page-info { flex: 1; }
+.page-title { font-family: var(--serif); font-size: 20px; font-weight: 400; color: var(--text); line-height: 1; letter-spacing: -.01em; }
+.page-sub { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.btn:hover { background: var(--surface2); color: var(--text); }
+.btn:active { transform: scale(.98); }
+.btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
+.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+
+.btn-danger { background: var(--danger-light); color: var(--danger); border-color: rgba(201,64,64,.2); }
+.btn-danger:hover { background: #f9d8d8; }
+
+.btn-sm { padding: 6px 11px; font-size: 12px; }
+
+/* ── Content ───────────────────────── */
+.content { flex: 1; overflow-y: auto; padding: 22px 24px 36px; }
+
+.panel { display: none; animation: fadeIn .2s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Cards ─────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  transition: background var(--transition);
+}
+
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.card-action {
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--mono);
+  transition: opacity var(--transition);
+}
+
+.card-action:hover { opacity: .7; }
+
+/* ── KPI Grid ──────────────────────── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+
+.kpi-present::before { background: var(--accent); }
+.kpi-absent::before { background: var(--danger); }
+.kpi-late::before { background: var(--warn); }
+.kpi-leave::before { background: var(--purple); }
+
+.kpi-label { font-family: var(--mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.kpi-val { font-family: var(--serif); font-size: 32px; font-weight: 400; color: var(--text); line-height: 1; }
+.kpi-sub { font-size: 11px; color: var(--text3); margin-top: 5px; font-family: var(--mono); }
+.kpi-sub.up { color: var(--accent); }
+.kpi-sub.dn { color: var(--danger); }
+.kpi-icon { position: absolute; top: 14px; right: 14px; opacity: .12; }
+.kpi-icon svg { width: 28px; height: 28px; stroke: var(--text); fill: none; stroke-width: 1.5; }
+
+/* ── Grid Layouts ──────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.grid-6040 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-bottom: 14px; }
+.grid-4060 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 14px; margin-bottom: 14px; }
+
+/* ── Badges / Pills ────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.badge-p { background: var(--accent-light); color: var(--accent-dark); } .badge-p::before { background: var(--accent); }
+.badge-a { background: var(--danger-light); color: var(--danger); } .badge-a::before { background: var(--danger); }
+.badge-l { background: var(--warn-light); color: var(--warn); } .badge-l::before { background: var(--warn); }
+.badge-o { background: var(--purple-light); color: var(--purple); } .badge-o::before { background: var(--purple); }
+.badge-w { background: var(--surface2); color: var(--text3); } .badge-w::before { background: var(--text3); }
+.badge-h { background: var(--info-light); color: var(--info); } .badge-h::before { background: var(--info); }
+
+/* ── Tables ────────────────────────── */
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+
+thead th {
+  font-family: var(--mono);
+  font-size: 10px; font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 0 12px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+.mono-cell { font-family: var(--mono); font-size: 12px; color: var(--text2); }
+
+/* ── Form Elements ─────────────────── */
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-group label { font-family: var(--mono); font-size: 11px; color: var(--text2); font-weight: 500; }
+
+input[type=text], input[type=date], input[type=time], input[type=number],
+input[type=email], input[type=month], input[type=search], select, textarea {
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29,158,117,.12);
+}
+
+input[readonly] { background: var(--surface2); color: var(--text2); cursor: default; }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239B948C' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid .full { grid-column: 1/-1; }
+
+/* ── Filter Row ────────────────────── */
+.filter-row {
+  display: flex; gap: 8px; align-items: center;
+  flex-wrap: wrap; margin-bottom: 14px;
+}
+
+.filter-row input, .filter-row select {
+  flex: 1; min-width: 130px; max-width: 220px;
+  padding: 8px 11px; font-size: 12px;
+}
+
+.search-input {
+  display: flex; align-items: center; gap: 8px;
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--surface2);
+}
+
+.search-input svg { width: 14px; height: 14px; stroke: var(--text3); fill: none; stroke-width: 2; flex-shrink: 0; }
+.search-input input { border: none; background: transparent; padding: 0; font-size: 13px; }
+.search-input input:focus { box-shadow: none; border: none; }
+
+/* ── Today Banner ──────────────────── */
+.today-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-light);
+  border: 1px solid rgba(29,158,117,.2);
+  margin-bottom: 14px;
+  font-size: 13px; color: var(--accent-dark);
+}
+
+.today-banner .pulse {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  animation: pulse 1.6s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+
+/* ── Shift Banner ──────────────────── */
+.shift-banner {
+  display: none; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--info-light);
+  border: 1px solid rgba(26,95,168,.2);
+  color: var(--info);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.shift-banner.show { display: flex; }
+.shift-banner .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--info); animation: pulse 1.6s infinite; flex-shrink: 0; }
+.shift-banner .time { font-family: var(--mono); font-size: 12px; margin-left: auto; }
+
+/* ── Progress Bars ─────────────────── */
+.progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.progress-row:last-child { margin-bottom: 0; }
+.progress-label { font-size: 12px; color: var(--text2); width: 100px; flex-shrink: 0; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; border: 1px solid var(--border); }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+.progress-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); width: 38px; text-align: right; flex-shrink: 0; }
+
+/* ── Insights ──────────────────────── */
+.insight {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  margin-bottom: 8px;
+}
+
+.insight:last-child { margin-bottom: 0; }
+.insight-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.insight-icon svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+.insight-icon.warn { background: var(--warn-light); color: var(--warn); }
+.insight-icon.good { background: var(--accent-light); color: var(--accent-dark); }
+.insight-icon.bad { background: var(--danger-light); color: var(--danger); }
+.insight-icon.info { background: var(--info-light); color: var(--info); }
+.insight-text { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+.insight-text strong { color: var(--text); font-weight: 500; }
+
+/* ── Heatmap ───────────────────────── */
+.heat-grid { display: grid; grid-template-columns: repeat(31,1fr); gap: 3px; }
+.heat-day { aspect-ratio: 1; border-radius: 3px; cursor: pointer; transition: transform .1s; }
+.heat-day:hover { transform: scale(1.2); z-index: 2; position: relative; }
+.h0 { background: var(--surface2); border: 1px solid var(--border); }
+.h1 { background: #9FE1CB; }
+.h2 { background: #5DCAA5; }
+.h3 { background: #1D9E75; }
+.h4 { background: #0F6E56; }
+.ha { background: rgba(201,64,64,.4); }
+.hl { background: rgba(176,106,26,.35); }
+.hx { background: var(--surface2); opacity: .4; }
+
+/* ── Employee Cards ────────────────── */
+.emp-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.emp-card:hover { border-color: var(--border2); background: var(--surface); box-shadow: var(--shadow); }
+
+.emp-av {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+.emp-info { flex: 1; min-width: 0; }
+.emp-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.emp-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 1px; }
+.emp-rate { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+
+/* ── Notifications ─────────────────── */
+.notif-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.notif-item:last-child { border-bottom: none; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.notif-body { flex: 1; }
+.notif-text { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+.notif-text strong { color: var(--text); }
+.notif-time { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* ── Toggle ────────────────────────── */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 13px; color: var(--text); }
+.toggle-sub { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+.toggle {
+  width: 38px; height: 22px;
+  border-radius: 11px;
+  background: var(--accent);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+
+.toggle.off { background: var(--surface2); border: 1px solid var(--border2); }
+.toggle-thumb { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; left: 19px; transition: left .2s; }
+.toggle.off .toggle-thumb { left: 3px; background: var(--text3); }
+
+/* ── Legend ────────────────────────── */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+.legend-sq { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── Chart Container ───────────────── */
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── Leave Request ─────────────────── */
+.leave-req {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.leave-req:last-child { margin-bottom: 0; }
+.leave-emp { font-size: 13px; font-weight: 500; color: var(--text); }
+.leave-dates { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 1px; }
+.leave-actions { display: flex; gap: 6px; margin-left: auto; }
+
+/* ── Report Cards ──────────────────── */
+.report-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-bottom: 8px;
+}
+
+.report-card:hover { border-color: var(--border2); background: var(--surface); box-shadow: var(--shadow); }
+.report-card:last-child { margin-bottom: 0; }
+.report-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.report-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.report-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.report-sub { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 2px; }
+.report-arrow { margin-left: auto; }
+.report-arrow svg { width: 16px; height: 16px; stroke: var(--text3); fill: none; stroke-width: 2; }
+
+/* ── QR / Biometric ────────────────── */
+.qr-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; gap: 12px; text-align: center;
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius-lg);
+  background: var(--surface2);
+}
+
+.qr-code {
+  width: 120px; height: 120px;
+  background: var(--text);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+.qr-code::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 6px, var(--surface) 6px, var(--surface) 8px),
+    repeating-linear-gradient(90deg, transparent, transparent 6px, var(--surface) 6px, var(--surface) 8px);
+}
+
+/* ── Toast ─────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text);
+  color: var(--surface);
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  font-size: 13px; font-family: var(--mono);
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s;
+  pointer-events: none;
+  z-index: 9999;
+  max-width: 300px;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Modal ─────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border2);
+  width: 100%; max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  animation: slideUp .2s ease;
+}
+
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-head {
+  padding: 20px 24px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.modal-title { font-family: var(--serif); font-size: 18px; font-weight: 400; color: var(--text); }
+.modal-close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border2); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+.modal-close:hover { background: var(--surface2); border-color: var(--border); }
+.modal-close svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 2; }
+.modal-body { padding: 16px 24px 24px; }
+
+/* ── Divider ───────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ── Scrollable section ────────────── */
+.scroll-x { overflow-x: auto; }
+
+/* ── Responsive ────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { width: 60px; }
+  .logo-text, .logo-sub, .nav-item span, .sb-user .user-name, .sb-user .user-role, .user-dot, .nav-badge { display: none; }
+  .nav-item { justify-content: center; padding: 10px; }
+  .nav-section { display: none; }
+  .sb-logo { justify-content: center; padding: 16px 10px; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .grid-2, .grid-3, .grid-6040, .grid-4060 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  body { overflow: auto; }
+  .shell { height: auto; flex-direction: column; }
+  .sidebar { width: 100%; height: 56px; flex-direction: row; overflow: visible; }
+  .main { height: auto; }
+  .content { padding: 14px; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .header { padding: 0 14px; }
+  .header-actions .btn:not(.btn-primary) { display: none; }
+}
+
+/* ── Attendance Form Extras ─────────── */
+.time-group { display: none; }
+.time-group.show { display: flex; flex-direction: column; gap: 5px; }
+
+/* ── Overtime indicator ────────────── */
+.ot-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 10px;
+  padding: 2px 7px; border-radius: 20px;
+  background: var(--purple-light); color: var(--purple);
+}
+
+/* ── Late indicator ────────────────── */
+.late-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 10px;
+  padding: 2px 7px; border-radius: 20px;
+  background: var(--warn-light); color: var(--warn);
+}
+
+/* ── Skeleton loading ──────────────── */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius);
+}
+
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── Day names header for heatmap ──── */
+.heat-header {
+  display: grid; grid-template-columns: repeat(31,1fr); gap: 3px;
+  margin-bottom: 3px;
+}
+
+.heat-header span {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text3);
+  text-align: center;
+  line-height: 1;
+}
+</style>
+</head>
+<body>
+
+<!-- ── MODAL: Add Employee ─────────── -->
+<div class="modal-overlay" id="modalEmp">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Add Employee</div>
+      <button class="modal-close" onclick="closeModal('modalEmp')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name</label><input type="text" id="empName" placeholder="e.g. Vijay Kumar"></div>
+        <div class="form-group"><label>Employee ID</label><input type="text" id="empId" placeholder="e.g. EMP007"></div>
+        <div class="form-group"><label>Role / Designation</label><input type="text" id="empRole" placeholder="e.g. Operator"></div>
+        <div class="form-group"><label>Department</label>
+          <select id="empDept"><option>Operations</option><option>Engineering</option><option>Maintenance</option><option>HR</option><option>Security</option></select>
+        </div>
+        <div class="form-group"><label>Shift</label>
+          <select id="empShift"><option>Morning (06:00–14:00)</option><option>Day (09:00–18:00)</option><option>Evening (14:00–22:00)</option><option>Night (22:00–06:00)</option></select>
+        </div>
+        <div class="form-group"><label>Join Date</label><input type="date" id="empJoin"></div>
+        <div class="form-group full"><label>Email</label><input type="email" id="empEmail" placeholder="email@company.com"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="addEmployee()">Add Employee</button>
+        <button class="btn" onclick="closeModal('modalEmp')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Leave Request ─────────── -->
+<div class="modal-overlay" id="modalLeave">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Apply for Leave</div>
+      <button class="modal-close" onclick="closeModal('modalLeave')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Employee</label>
+          <select id="leaveEmp"></select>
+        </div>
+        <div class="form-group"><label>Leave Type</label>
+          <select id="leaveType"><option>Casual Leave</option><option>Sick Leave</option><option>Annual Leave</option><option>Maternity / Paternity</option><option>Compensatory Off</option></select>
+        </div>
+        <div class="form-group"><label>From Date</label><input type="date" id="leaveFrom"></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="leaveTo"></div>
+        <div class="form-group full"><label>Reason</label><textarea id="leaveReason" rows="3" placeholder="Brief description of reason…" style="resize:vertical"></textarea></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="applyLeave()">Submit Request</button>
+        <button class="btn" onclick="closeModal('modalLeave')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SHELL ────────────────────── -->
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">WorkForce</div>
+      <div class="logo-sub">Enterprise Pro</div>
+    </div>
+  </div>
+
+  <div class="sb-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" data-panel="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-panel="employees">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Employees</span>
+    </div>
+    <div class="nav-item" data-panel="attendance">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Attendance</span>
+      <span class="nav-badge" id="pendingBadge">0</span>
+    </div>
+    <div class="nav-item" data-panel="leaves">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Leave Mgmt</span>
+    </div>
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item" data-panel="reports">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Reports</span>
+    </div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" data-panel="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <div class="sb-user">
+    <div class="user-card">
+      <div class="user-av">MS</div>
+      <div>
+        <div class="user-name">Maruthu S</div>
+        <div class="user-role">Admin · Supervisor</div>
+      </div>
+      <div class="user-dot"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="page-info">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="page-sub" id="pageSub">Loading…</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="toggleDark()">
+        <svg id="darkIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="darkLabel">Dark Mode</span>
+      </button>
+      <button class="btn" onclick="openModal('modalLeave')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Leave Request
+      </button>
+      <button class="btn btn-primary" onclick="navigate('attendance')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Mark Attendance
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT PANELS -->
+  <div class="content" id="mainContent">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="panel active" id="panel-dashboard">
+
+    <div id="todayBanner" class="today-banner" style="display:none">
+      <div class="pulse"></div>
+      <span id="todayBannerText">Today's attendance already marked.</span>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi kpi-present">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="kpi-label">Total Employees</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub up" id="kpiTotalSub">Active workforce</div>
+      </div>
+      <div class="kpi kpi-absent">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="kpi-label">Attendance Rate</div>
+        <div class="kpi-val" id="kpiRate">--%</div>
+        <div class="kpi-sub" id="kpiRateSub">This month</div>
+      </div>
+      <div class="kpi kpi-late">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="kpi-label">Late Arrivals</div>
+        <div class="kpi-val" id="kpiLate">0</div>
+        <div class="kpi-sub" id="kpiLateSub">This month</div>
+      </div>
+      <div class="kpi kpi-leave">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="kpi-label">On Leave Today</div>
+        <div class="kpi-val" id="kpiLeave">0</div>
+        <div class="kpi-sub" id="kpiLeaveSub">Pending approvals</div>
+      </div>
+    </div>
+
+    <div class="grid-6040">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Weekly Attendance Trend</span>
+          <span class="card-action" onclick="navigate('reports')">Full Report →</span>
+        </div>
+        <div class="legend"><div class="legend-item"><div class="legend-sq" style="background:#1D9E75"></div>Present</div><div class="legend-item"><div class="legend-sq" style="background:#C94040"></div>Absent</div><div class="legend-item"><div class="legend-sq" style="background:#B06A1A"></div>Leave</div></div>
+        <div class="chart-wrap" style="height:180px"><canvas id="weekChart" role="img" aria-label="Weekly attendance bar chart">Weekly attendance data</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Status Breakdown</span></div>
+        <div class="chart-wrap" style="height:140px"><canvas id="donutChart" role="img" aria-label="Attendance status donut chart">Status breakdown</canvas></div>
+        <div class="legend" style="justify-content:center;margin-top:8px;margin-bottom:0">
+          <div class="legend-item"><div class="legend-sq" style="background:#1D9E75"></div><span id="legPresent">Present</span></div>
+          <div class="legend-item"><div class="legend-sq" style="background:#C94040"></div><span id="legAbsent">Absent</span></div>
+          <div class="legend-item"><div class="legend-sq" style="background:#B06A1A"></div><span id="legLeave">Leave</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><span class="card-title">Monthly Heatmap — <span id="heatMonthLabel"></span></span><span class="card-action" onclick="navigate('attendance')">View Log →</span></div>
+      <div class="heat-header" id="heatHeader"></div>
+      <div class="heat-grid" id="heatGrid"></div>
+      <div class="legend" style="margin-top:8px;margin-bottom:0">
+        <div class="legend-item"><div class="legend-sq" style="background:#0F6E56"></div>High attendance</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#1D9E75"></div>Good</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#9FE1CB"></div>Low</div>
+        <div class="legend-item"><div class="legend-sq" style="background:rgba(201,64,64,.4)"></div>Absent</div>
+        <div class="legend-item"><div class="legend-sq" style="background:rgba(176,106,26,.35)"></div>Leave / Off</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><span class="card-title">AI Insights</span></div>
+        <div id="insightList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Today's Snapshot</span><span class="card-action" onclick="navigate('attendance')">Mark →</span></div>
+        <div id="todaySnapshot"></div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard -->
+
+  <!-- ══ EMPLOYEES ══ -->
+  <div class="panel" id="panel-employees">
+    <div class="filter-row">
+      <div class="search-input" style="flex:2">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="empSearch" placeholder="Search by name, ID, role, department…" oninput="renderEmployeeTable()">
+      </div>
+      <select id="empDeptFilter" onchange="renderEmployeeTable()" style="max-width:160px">
+        <option value="">All Departments</option>
+        <option>Operations</option><option>Engineering</option><option>Maintenance</option><option>HR</option><option>Security</option>
+      </select>
+      <select id="empShiftFilter" onchange="renderEmployeeTable()" style="max-width:140px">
+        <option value="">All Shifts</option>
+        <option value="Morning">Morning</option><option value="Day">Day</option><option value="Evening">Evening</option><option value="Night">Night</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('modalEmp')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Employee
+      </button>
+    </div>
+
+    <div class="grid-4060" style="margin-bottom:14px">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Dept. Attendance</span></div>
+        <div id="deptProgress"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Shift Distribution</span></div>
+        <div class="chart-wrap" style="height:160px"><canvas id="shiftChart" role="img" aria-label="Shift distribution donut chart">Shift distribution</canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">All Employees (<span id="empCount">0</span>)</span></div>
+      <div class="table-wrap">
+        <table id="empTable">
+          <thead><tr>
+            <th>Employee</th><th>ID</th><th>Role</th><th>Department</th><th>Shift</th><th>Att. Rate</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /employees -->
+
+  <!-- ══ ATTENDANCE ══ -->
+  <div class="panel" id="panel-attendance">
+    <div class="grid-2" style="margin-bottom:14px">
+
+      <!-- Entry Form -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Mark Attendance</span></div>
+
+        <div class="form-group">
+          <label>Employee</label>
+          <select id="attEmp"></select>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="attDate">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="attStatus" onchange="updateAttVisibility()">
+              <option value="">Select status…</option>
+              <option>Present</option><option>Absent</option><option>Week Off</option><option>Government Holiday</option><option>Festival</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Entry Mode</label>
+            <select id="attMode" onchange="updateAttVisibility()">
+              <option value="auto">Auto (clock in/out)</option>
+              <option value="manual">Manual (enter times)</option>
+            </select>
+          </div>
+          <div class="form-group full" id="reasonGroup">
+            <label>Remarks</label>
+            <input type="text" id="attReason" placeholder="Optional note…">
+          </div>
+        </div>
+
+        <div class="form-grid" id="manualTimes" style="display:none">
+          <div class="form-group"><label>Shift In</label><input type="time" id="attIn"></div>
+          <div class="form-group"><label>Shift Out</label><input type="time" id="attOut"></div>
+        </div>
+
+        <div class="shift-banner" id="shiftBanner">
+          <div class="pulse"></div>
+          <span>Shift in progress — click <strong>End Shift</strong> when done</span>
+          <span class="time" id="shiftStartDisplay"></span>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-primary" id="attMainBtn" style="flex:1;justify-content:center" onclick="handleAttEntry()">
+            <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Start Shift
+          </button>
+          <button class="btn" id="attClearBtn" style="display:none" onclick="resetAttForm()">Clear</button>
+        </div>
+
+        <div class="divider"></div>
+        <p style="font-size:11px;color:var(--text3);font-family:var(--mono);line-height:1.7">
+          <strong style="color:var(--text2)">Auto:</strong> Click "Start Shift" to clock in, then "End Shift" to save.
+          &nbsp;·&nbsp;
+          <strong style="color:var(--text2)">Manual:</strong> Enter both times and save in one step.
+        </p>
+      </div>
+
+      <!-- Stats + QR -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="kpi-row" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+          <div class="kpi kpi-present"><div class="kpi-label">Present Today</div><div class="kpi-val" id="attKpiPresent" style="color:var(--accent)">0</div><div class="kpi-sub" id="attKpiPresentSub"></div></div>
+          <div class="kpi kpi-absent"><div class="kpi-label">Absent Today</div><div class="kpi-val" id="attKpiAbsent" style="color:var(--danger)">0</div></div>
+          <div class="kpi kpi-late"><div class="kpi-label">Late Arrivals</div><div class="kpi-val" id="attKpiLate" style="color:var(--warn)">0</div><div class="kpi-sub">avg &gt;15 min</div></div>
+          <div class="kpi kpi-leave"><div class="kpi-label">Overtime hrs</div><div class="kpi-val" id="attKpiOT">0</div><div class="kpi-sub">this month</div></div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-head"><span class="card-title">QR / Biometric Check-in</span></div>
+          <div class="qr-box">
+            <div class="qr-code"></div>
+            <div style="font-size:13px;font-weight:500;color:var(--text)">Scan to Check In / Out</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--text3)">Valid for today's session only</div>
+            <button class="btn btn-sm" onclick="showToast('QR refreshed — valid for 30 seconds')">Refresh QR Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Table -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Attendance Log</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="exportPDF()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PDF
+          </button>
+          <button class="btn btn-sm" onclick="exportExcel()">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Excel
+          </button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <input type="month" id="logMonth" onchange="renderLog()" style="max-width:160px">
+        <select id="logEmpFilter" onchange="renderLog()" style="max-width:160px">
+          <option value="">All Employees</option>
+        </select>
+        <select id="logStatusFilter" onchange="renderLog()" style="max-width:160px">
+          <option value="">All Statuses</option>
+          <option>Present</option><option>Absent</option><option>Week Off</option><option>Government Holiday</option><option>Festival</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Employee</th><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>OT</th><th>Remarks</th><th></th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+        <div id="logEmpty" style="display:none;text-align:center;padding:32px;font-family:var(--mono);font-size:12px;color:var(--text3)">📋 No records for the selected filters</div>
+      </div>
+    </div>
+  </div><!-- /attendance -->
+
+  <!-- ══ LEAVE MANAGEMENT ══ -->
+  <div class="panel" id="panel-leaves">
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="kpi kpi-present"><div class="kpi-label">Total Leave Requests</div><div class="kpi-val" id="lvTotal">0</div><div class="kpi-sub">This month</div></div>
+      <div class="kpi kpi-leave"><div class="kpi-label">Pending Approval</div><div class="kpi-val" id="lvPending">0</div><div class="kpi-sub dn">Action required</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head">
+        <span class="card-title">Leave Requests</span>
+        <button class="btn btn-sm btn-primary" onclick="openModal('modalLeave')">+ New Request</button>
+      </div>
+      <div id="leaveList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Leave Balance (Remaining Days)</span></div>
+      <div id="leaveBalance"></div>
+    </div>
+  </div><!-- /leaves -->
+
+  <!-- ══ REPORTS ══ -->
+  <div class="panel" id="panel-reports">
+    <div class="grid-6040" style="margin-bottom:14px">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Monthly Attendance Trend (2025)</span></div>
+        <div class="legend"><div class="legend-item"><div class="legend-sq" style="background:#1D9E75"></div>Attendance %</div><div class="legend-item"><div class="legend-sq" style="background:#C94040;opacity:.6"></div>Absence rate</div></div>
+        <div class="chart-wrap" style="height:180px"><canvas id="monthChart" role="img" aria-label="Monthly attendance trend line chart">Monthly trend</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Overtime by Week</span></div>
+        <div class="chart-wrap" style="height:180px"><canvas id="otChart" role="img" aria-label="Overtime hours per week bar chart">Overtime data</canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><span class="card-title">Employee-wise Attendance Summary</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Employee</th><th>Dept</th><th>Present</th><th>Absent</th><th>Leave</th><th>Late</th><th>OT (hrs)</th><th>Rate</th></tr></thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Download Reports</span></div>
+      <div class="report-card" onclick="exportPDF()">
+        <div class="report-icon" style="background:var(--danger-light);color:var(--danger)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div><div class="report-title">Monthly Attendance Report — PDF</div><div class="report-sub">Full employee-wise breakdown · current month</div></div>
+        <div class="report-arrow"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      </div>
+      <div class="report-card" onclick="exportExcel()">
+        <div class="report-icon" style="background:var(--accent-light);color:var(--accent-dark)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <div><div class="report-title">Excel Spreadsheet Export</div><div class="report-sub">Raw data — pivot-ready format</div></div>
+        <div class="report-arrow"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      </div>
+      <div class="report-card" onclick="navigate('leaves')">
+        <div class="report-icon" style="background:var(--warn-light);color:var(--warn)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div><div class="report-title">Leave Summary Report</div><div class="report-sub">Balances, patterns, approval status</div></div>
+        <div class="report-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </div>
+      <div class="report-card" onclick="showToast('Overtime report generated')">
+        <div class="report-icon" style="background:var(--purple-light);color:var(--purple)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="report-title">Overtime & Shift Analysis</div><div class="report-sub">Hours, cost projections, recommendations</div></div>
+        <div class="report-arrow"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      </div>
+    </div>
+  </div><!-- /reports -->
+
+  <!-- ══ SETTINGS ══ -->
+  <div class="panel" id="panel-settings">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-head"><span class="card-title">Work Policy</span></div>
+          <div class="form-group"><label>Standard Shift (hours)</label><input type="number" id="setShiftHrs" value="8" min="4" max="16"></div>
+          <div class="form-group"><label>Late Threshold (minutes)</label><input type="number" id="setLateMins" value="15" min="0" max="60"></div>
+          <div class="form-group"><label>Overtime After (hours)</label><input type="number" id="setOTHrs" value="8" min="4" max="16"></div>
+          <div class="form-group"><label>Annual Leave Allowance (days)</label><input type="number" id="setLeaveAlloc" value="18" min="0" max="45"></div>
+          <div class="form-group"><label>Organization Name</label><input type="text" id="setOrgName" value="WorkForce Industries Pvt. Ltd."></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="savePolicy()">Save Policy</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Theme Color</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <div class="theme-sw" style="background:#1D9E75" data-color="#1D9E75" data-dark="#0F6E56" title="Forest" onclick="setTheme(this)"></div>
+            <div class="theme-sw" style="background:#185FA5" data-color="#185FA5" data-dark="#0C447C" title="Ocean" onclick="setTheme(this)"></div>
+            <div class="theme-sw" style="background:#5048B8" data-color="#5048B8" data-dark="#3C3489" title="Royal" onclick="setTheme(this)"></div>
+            <div class="theme-sw" style="background:#D85A30" data-color="#D85A30" data-dark="#993C1D" title="Coral" onclick="setTheme(this)"></div>
+            <div class="theme-sw" style="background:#BA7517" data-color="#BA7517" data-dark="#854F0B" title="Amber" onclick="setTheme(this)"></div>
+            <div class="theme-sw" style="background:#993556" data-color="#993556" data-dark="#72243E" title="Rose" onclick="setTheme(this)"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Dark Mode</div><div class="toggle-sub">Toggle appearance</div></div>
+            <div class="toggle" id="darkToggle" onclick="toggleDark()"><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-head"><span class="card-title">Notifications</span></div>
+          <div class="toggle-row"><div><div class="toggle-label">Shift start reminders</div><div class="toggle-sub">15 min before shift</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-thumb"></div></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Absent alerts</div><div class="toggle-sub">Email HR on 3+ absences</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-thumb"></div></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Overtime warnings</div><div class="toggle-sub">Alert when &gt;10 hrs/day</div></div><div class="toggle off" onclick="this.classList.toggle('off')"><div class="toggle-thumb"></div></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Weekly digest email</div><div class="toggle-sub">Sunday summary</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-thumb"></div></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Late arrival alerts</div><div class="toggle-sub">Notify supervisor</div></div><div class="toggle off" onclick="this.classList.toggle('off')"><div class="toggle-thumb"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Integrations</span></div>
+          <div class="notif-item"><div class="notif-dot" style="background:var(--accent)"></div><div class="notif-body"><div class="notif-text"><strong>Local Storage</strong> — Active, all data saved in browser</div><div class="notif-time">Persistent across sessions</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:var(--warn)"></div><div class="notif-body"><div class="notif-text"><strong>Firebase</strong> — Configure for cloud sync</div><div class="notif-time">Not connected</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:var(--text3)"></div><div class="notif-body"><div class="notif-text"><strong>Biometric / QR</strong> — Hardware setup required</div><div class="notif-time">Simulated mode active</div></div></div>
+          <div class="divider"></div>
+          <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="clearAllData()">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /settings -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="toast" id="toast"></div>
+
+<style>
+.theme-sw {
+  width: 26px; height: 26px; border-radius: 7px;
+  cursor: pointer; border: 2px solid transparent;
+  transition: all .15s;
+}
+.theme-sw:hover, .theme-sw.active { border-color: var(--text); transform: scale(1.1); }
+</style>
+
+<script>
+/* ══════════════════════════════════════
+   DATA LAYER
+══════════════════════════════════════ */
+const DB = {
+  load(k) { try { return JSON.parse(localStorage.getItem('wf_' + k)) || null; } catch { return null; } },
+  save(k, v) { localStorage.setItem('wf_' + k, JSON.stringify(v)); }
+};
+
+let employees = DB.load('employees') || [
+  { id:'EMP001', name:'Maruthu S',  role:'Supervisor',    dept:'Operations',   shift:'Day',    join:'2022-01-10', email:'maruthu@company.com',    rate:96 },
+  { id:'EMP002', name:'Raj Kumar',   role:'Operator',      dept:'Operations',   shift:'Morning', join:'2022-03-15', email:'raj@company.com',         rate:72 },
+  { id:'EMP003', name:'Priya L',     role:'Technician',    dept:'Engineering',  shift:'Evening', join:'2021-07-20', email:'priya@company.com',        rate:88 },
+  { id:'EMP004', name:'Anbu M',      role:'Engineer',      dept:'Engineering',  shift:'Day',    join:'2020-11-01', email:'anbu@company.com',          rate:91 },
+  { id:'EMP005', name:'Suresh K',    role:'Operator',      dept:'Maintenance',  shift:'Night',  join:'2023-02-14', email:'suresh@company.com',        rate:83 },
+  { id:'EMP006', name:'Deepa R',     role:'HR Executive',  dept:'HR',           shift:'Day',    join:'2021-05-08', email:'deepa@company.com',         rate:97 },
+  { id:'EMP007', name:'Karthik S',   role:'Technician',    dept:'Maintenance',  shift:'Morning', join:'2022-09-12', email:'karthik@company.com',      rate:79 },
+  { id:'EMP008', name:'Meena T',     role:'Security Guard',dept:'Security',     shift:'Night',  join:'2023-06-01', email:'meena@company.com',         rate:85 },
+];
+
+let attData = DB.load('attendance') || [];
+let leaveData = DB.load('leaves') || [
+  { id: 1, empId:'EMP002', from:'2025-04-10', to:'2025-04-12', type:'Sick Leave', reason:'Fever', status:'approved' },
+  { id: 2, empId:'EMP003', from:'2025-04-22', to:'2025-04-23', type:'Casual Leave', reason:'Personal', status:'pending' },
+  { id: 3, empId:'EMP007', from:'2025-04-28', to:'2025-04-29', type:'Annual Leave', reason:'Vacation', status:'pending' },
+];
+
+let policy = DB.load('policy') || { shiftHrs: 8, lateMins: 15, otHrs: 8, leaveAlloc: 18, orgName: 'WorkForce Industries Pvt. Ltd.' };
+
+let shiftStarted = false;
+let shiftStartTime = null;
+let chartsBuilt = {};
+let darkMode = DB.load('dark') || false;
+if (darkMode) { document.body.classList.add('dark-mode'); updateDarkUI(); }
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function getEmp(id) { return employees.find(e => e.id === id); }
+function initials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2); }
+
+const avColors = [
+  { bg:'#E1F5EE', tx:'#085041' },
+  { bg:'#E6F1FB', tx:'#0C447C' },
+  { bg:'#FAEEDA', tx:'#633806' },
+  { bg:'#EEEDFE', tx:'#26215C' },
+  { bg:'#FCEBEB', tx:'#501313' },
+  { bg:'#EAF3DE', tx:'#173404' },
+  { bg:'#FDF4E7', tx:'#412402' },
+  { bg:'#FDF0F0', tx:'#791F1F' },
+];
+
+function empColor(id) {
+  const idx = employees.findIndex(e => e.id === id) % avColors.length;
+  return avColors[Math.abs(idx)];
+}
+
+function fmt(d) { const [y,m,dd] = d.split('-'); return `${dd}-${m}-${y}`; }
+function unFmt(d) { const [dd,m,y] = d.split('-'); return `${y}-${m}-${dd}`; }
+function nowDate() { const t = new Date(); return t.toISOString().slice(0,10); }
+function nowTime() { return new Date().toTimeString().slice(0,5); }
+
+function formatAMPM(t) {
+  if (!t || t === '-') return '—';
+  let [h, m] = t.split(':'); h = parseInt(h);
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return `${String(h).padStart(2,'0')}:${m} ${ap}`;
+}
+
+function calcHours(i, o) {
+  if (!i || !o || i === '-' || o === '-') return '—';
+  const a = new Date('1970-01-01T' + i); const b = new Date('1970-01-01T' + o);
+  const diff = (b - a) / 3600000;
+  if (diff <= 0) return '—';
+  return diff.toFixed(2);
+}
+
+function isLate(inTime, shift) {
+  if (!inTime || inTime === '-') return false;
+  const shiftStarts = { Morning: '06:15', Day: '09:15', Evening: '14:15', Night: '22:15' };
+  const threshold = shiftStarts[shift] || '09:15';
+  return inTime > threshold;
+}
+
+function calcOT(hours) {
+  const h = parseFloat(hours);
+  if (isNaN(h)) return 0;
+  return Math.max(0, h - policy.otHrs);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function openModal(id) {
+  populateModalSelects();
+  document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function populateModalSelects() {
+  const opts = employees.map(e => `<option value="${e.id}">${e.name} (${e.id})</option>`).join('');
+  const leaveEmpSel = document.getElementById('leaveEmp');
+  if (leaveEmpSel) leaveEmpSel.innerHTML = opts;
+}
+
+function saveAll() {
+  DB.save('employees', employees);
+  DB.save('attendance', attData);
+  DB.save('leaves', leaveData);
+  DB.save('policy', policy);
+}
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+const pageMeta = {
+  dashboard:  { title: 'Dashboard',         sub: () => `${monthName()} · ${getWorkingDays()} working days this month` },
+  employees:  { title: 'Employees',          sub: () => `${employees.length} staff members registered` },
+  attendance: { title: 'Attendance Log',     sub: () => `Mark and manage daily attendance` },
+  leaves:     { title: 'Leave Management',   sub: () => `${leaveData.filter(l=>l.status==='pending').length} pending approvals` },
+  reports:    { title: 'Reports & Analytics',sub: () => 'Generate and download analytics reports' },
+  settings:   { title: 'System Settings',    sub: () => 'Configure policy, theme, notifications' },
+};
+
+function monthName() {
+  return new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}
+
+function getWorkingDays() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  let count = 0;
+  const days = new Date(y, m+1, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const day = new Date(y, m, d).getDay();
+    if (day !== 0) count++;
+  }
+  return count;
+}
+
+function navigate(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  if (panel) panel.classList.add('active');
+  const navItem = document.querySelector(`[data-panel="${name}"]`);
+  if (navItem) navItem.classList.add('active');
+  const meta = pageMeta[name];
+  if (meta) {
+    document.getElementById('pageTitle').textContent = meta.title;
+    document.getElementById('pageSub').textContent = meta.sub();
+  }
+  // Lazy render
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'employees') renderEmployees();
+  if (name === 'attendance') renderAttendancePanel();
+  if (name === 'leaves') renderLeaves();
+  if (name === 'reports') renderReports();
+  if (name === 'settings') loadSettings();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.panel));
+});
+
+/* ══════════════════════════════════════
+   DARK MODE
+══════════════════════════════════════ */
+function toggleDark() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('dark-mode', darkMode);
+  DB.save('dark', darkMode);
+  updateDarkUI();
+  // Rebuild charts with new colors
+  Object.keys(chartsBuilt).forEach(k => { if (chartsBuilt[k]?.destroy) chartsBuilt[k].destroy(); });
+  chartsBuilt = {};
+  navigate(document.querySelector('.nav-item.active')?.dataset.panel || 'dashboard');
+}
+
+function updateDarkUI() {
+  const icon = document.getElementById('darkIcon');
+  const label = document.getElementById('darkLabel');
+  const toggle = document.getElementById('darkToggle');
+  if (darkMode) {
+    icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    if (label) label.textContent = 'Light Mode';
+    if (toggle) toggle.classList.remove('off');
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    if (label) label.textContent = 'Dark Mode';
+    if (toggle) toggle.classList.add('off');
+  }
+}
+
+/* ══════════════════════════════════════
+   CHART HELPERS
+══════════════════════════════════════ */
+function chartColors() {
+  return darkMode ? {
+    grid: 'rgba(255,255,255,.07)',
+    text: '#9B948C',
+    tick: '#5C5750',
+  } : {
+    grid: 'rgba(0,0,0,.05)',
+    text: '#9B948C',
+    tick: '#9B948C',
+  };
+}
+
+function buildChart(id, cfg) {
+  if (chartsBuilt[id]?.destroy) chartsBuilt[id].destroy();
+  const el = document.getElementById(id);
+  if (!el) return;
+  chartsBuilt[id] = new Chart(el, cfg);
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════ */
+function renderDashboard() {
+  const today = nowDate();
+  const month = today.slice(0,7);
+
+  // Get monthly data
+  const monthlyRec = attData.filter(r => r.date >= month + '-01' && r.date <= month + '-31');
+  const presentCount = monthlyRec.filter(r => r.status === 'Present').length;
+  const absentCount = monthlyRec.filter(r => r.status === 'Absent').length;
+  const leaveCount = monthlyRec.filter(r => ['Week Off','Government Holiday','Festival'].includes(r.status)).length;
+  const totalPossible = Math.max(1, monthlyRec.length);
+  const rate = totalPossible > 0 ? Math.round((presentCount / (presentCount + absentCount)) * 100) || 0 : 0;
+
+  // Late arrivals
+  const lateCount = monthlyRec.filter(r => {
+    const emp = getEmp(r.empId);
+    return r.status === 'Present' && emp && isLate(r.inRaw, emp.shift);
+  }).length;
+
+  // Pending leaves
+  const pendingLeaves = leaveData.filter(l => l.status === 'pending').length;
+
+  document.getElementById('kpiTotal').textContent = employees.length;
+  document.getElementById('kpiRate').textContent = rate + '%';
+  document.getElementById('kpiRateSub').className = 'kpi-sub ' + (rate >= 85 ? 'up' : 'dn');
+  document.getElementById('kpiRateSub').textContent = rate >= 85 ? '↑ On track this month' : '↓ Below target (85%)';
+  document.getElementById('kpiLate').textContent = lateCount;
+  document.getElementById('kpiLateSub').textContent = 'this month';
+  document.getElementById('kpiLeave').textContent = leaveData.filter(l => l.from <= today && l.to >= today).length;
+  document.getElementById('kpiLeaveSub').textContent = pendingLeaves + ' pending approval';
+
+  // Badge
+  document.getElementById('pendingBadge').textContent = pendingLeaves;
+  document.getElementById('pendingBadge').style.display = pendingLeaves > 0 ? '' : 'none';
+
+  // Today banner
+  const todayRec = attData.filter(r => r.date === today);
+  const todayBanner = document.getElementById('todayBanner');
+  if (todayRec.length > 0) {
+    todayBanner.style.display = 'flex';
+    document.getElementById('todayBannerText').textContent = `✓ ${todayRec.length} record(s) marked today for this month. Visit Attendance to add more.`;
+  } else {
+    todayBanner.style.display = 'none';
+  }
+
+  buildWeekChart(month);
+  buildDonutChart(presentCount, absentCount, leaveCount);
+  buildHeatmap(month);
+  renderInsights(monthlyRec, lateCount, rate);
+  renderTodaySnapshot(today);
+}
+
+function buildWeekChart(month) {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  const weekAtt = Array(6).fill(0).map(() => ({ p:0, a:0, l:0 }));
+  attData.filter(r => r.date.startsWith(month)).forEach(r => {
+    const dow = new Date(r.date).getDay();
+    const idx = dow === 0 ? 6 : dow - 1;
+    if (idx >= 0 && idx < 6) {
+      if (r.status === 'Present') weekAtt[idx].p++;
+      else if (r.status === 'Absent') weekAtt[idx].a++;
+      else weekAtt[idx].l++;
+    }
+  });
+  const cc = chartColors();
+  buildChart('weekChart', {
+    type: 'bar',
+    data: {
+      labels: days,
+      datasets: [
+        { label:'Present', data: weekAtt.map(w=>w.p), backgroundColor:'#1D9E75', borderRadius:4, categoryPercentage:.65 },
+        { label:'Absent',  data: weekAtt.map(w=>w.a), backgroundColor:'#C94040', borderRadius:4, categoryPercentage:.65 },
+        { label:'Leave',   data: weekAtt.map(w=>w.l), backgroundColor:'#B06A1A', borderRadius:4, categoryPercentage:.65 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display:false }, ticks: { font:{size:11}, color: cc.text }, stacked: false },
+        y: { grid: { color: cc.grid }, ticks: { font:{size:10}, color: cc.text }, beginAtZero: true, suggestedMax: employees.length + 2 }
+      }
+    }
+  });
+}
+
+function buildDonutChart(p, a, l) {
+  const total = p + a + l || 1;
+  const pPct = Math.round(p/total*100), aPct = Math.round(a/total*100), lPct = 100 - pPct - aPct;
+  document.getElementById('legPresent').textContent = `Present ${pPct}%`;
+  document.getElementById('legAbsent').textContent = `Absent ${aPct}%`;
+  document.getElementById('legLeave').textContent = `Leave ${lPct}%`;
+  buildChart('donutChart', {
+    type: 'doughnut',
+    data: { labels:['Present','Absent','Leave'], datasets:[{ data:[p||1,a,l], backgroundColor:['#1D9E75','#C94040','#B06A1A'], borderWidth:0, hoverOffset:4 }] },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'72%', plugins:{ legend:{ display:false } } }
+  });
+}
+
+function buildHeatmap(month) {
+  const [y, m] = month.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const headerEl = document.getElementById('heatHeader');
+  const gridEl = document.getElementById('heatGrid');
+  document.getElementById('heatMonthLabel').textContent = new Date(y, m-1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+  const dayNums = Array.from({length:31}, (_,i) => i < daysInMonth ? String(i+1) : '');
+  headerEl.innerHTML = dayNums.map(d => `<span>${d}</span>`).join('');
+
+  const dayRecs = {};
+  attData.filter(r => r.date.startsWith(month)).forEach(r => {
+    const d = parseInt(r.date.split('-')[2]);
+    dayRecs[d] = r;
+  });
+
+  gridEl.innerHTML = Array.from({length:31}, (_,i) => {
+    if (i >= daysInMonth) return `<div class="heat-day hx" title="No data"></div>`;
+    const d = i + 1;
+    const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const rec = dayRecs[d];
+    const dow = new Date(dateStr).getDay();
+    let cls = 'h0';
+    let tip = `${d} — No record`;
+    if (dow === 0) { cls = 'hl'; tip = `${d} — Sunday`; }
+    else if (rec) {
+      if (rec.status === 'Present') {
+        const h = parseFloat(rec.hours) || 0;
+        cls = h >= 9 ? 'h4' : h >= 8 ? 'h3' : h >= 6 ? 'h2' : 'h1';
+        tip = `${d} — ${rec.empId}: ${rec.hours} hrs`;
+      } else if (rec.status === 'Absent') { cls = 'ha'; tip = `${d} — Absent`; }
+      else { cls = 'hl'; tip = `${d} — ${rec.status}`; }
+    }
+    return `<div class="heat-day ${cls}" title="${tip}"></div>`;
+  }).join('');
+}
+
+function renderInsights(monthlyRec, lateCount, rate) {
+  const absences = monthlyRec.filter(r => r.status === 'Absent');
+  const mondayAbs = absences.filter(r => new Date(r.date).getDay() === 1).length;
+  const insights = [];
+
+  if (mondayAbs > 1) insights.push({ icon:'warn', text: `<strong>Monday absenteeism</strong> is elevated (${mondayAbs} absences) — consider flexible Monday scheduling policies.` });
+  if (rate >= 90) insights.push({ icon:'good', text: `<strong>Excellent month!</strong> Attendance rate of ${rate}% is above the 90% target. Keep it up.` });
+  else if (rate < 80) insights.push({ icon:'bad', text: `<strong>Attention:</strong> Attendance rate has dropped to ${rate}%. Review with department heads immediately.` });
+  if (lateCount > 5) insights.push({ icon:'warn', text: `<strong>${lateCount} late arrivals</strong> recorded this month. Stricter shift-start monitoring may be needed.` });
+
+  const lowEmp = employees.find(e => e.rate < 75);
+  if (lowEmp) insights.push({ icon:'bad', text: `<strong>${lowEmp.name}</strong> has attendance rate of ${lowEmp.rate}% — HR follow-up recommended.` });
+
+  const highEmp = employees.find(e => e.rate > 95);
+  if (highEmp) insights.push({ icon:'good', text: `<strong>${highEmp.name}</strong> has outstanding attendance at ${highEmp.rate}% — consider recognising their commitment.` });
+
+  if (insights.length === 0) insights.push({ icon:'info', text: 'No anomalies detected this month. Attendance patterns look healthy.' });
+
+  const icons = {
+    warn: '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    good: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    bad:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+
+  document.getElementById('insightList').innerHTML = insights.map(ins =>
+    `<div class="insight"><div class="insight-icon ${ins.icon}">${icons[ins.icon]}</div><div class="insight-text">${ins.text}</div></div>`
+  ).join('');
+}
+
+function renderTodaySnapshot(today) {
+  const recs = {};
+  attData.filter(r => r.date === today).forEach(r => recs[r.empId] = r);
+  const html = employees.slice(0,6).map(e => {
+    const c = empColor(e.id);
+    const rec = recs[e.id];
+    let badge = '<span class="badge badge-w">Not marked</span>';
+    if (rec) {
+      if (rec.status === 'Present') badge = '<span class="badge badge-p">Present</span>';
+      else if (rec.status === 'Absent') badge = '<span class="badge badge-a">Absent</span>';
+      else badge = `<span class="badge badge-l">${rec.status}</span>`;
+    }
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div class="emp-av" style="background:${c.bg};color:${c.tx};width:32px;height:32px;font-size:11px">${initials(e.name)}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">${e.name}</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">${e.role}</div></div>
+      ${badge}
+    </div>`;
+  }).join('');
+  document.getElementById('todaySnapshot').innerHTML = html;
+}
+
+/* ══════════════════════════════════════
+   EMPLOYEES
+══════════════════════════════════════ */
+function renderEmployees() {
+  renderEmployeeTable();
+  renderDeptProgress();
+  buildShiftChart();
+}
+
+function renderEmployeeTable() {
+  const search = document.getElementById('empSearch')?.value.toLowerCase() || '';
+  const deptF = document.getElementById('empDeptFilter')?.value || '';
+  const shiftF = document.getElementById('empShiftFilter')?.value || '';
+
+  const filtered = employees.filter(e =>
+    (!search || e.name.toLowerCase().includes(search) || e.id.toLowerCase().includes(search) || e.role.toLowerCase().includes(search) || e.dept.toLowerCase().includes(search)) &&
+    (!deptF || e.dept === deptF) &&
+    (!shiftF || e.shift === shiftF)
+  );
+
+  document.getElementById('empCount').textContent = filtered.length;
+  const body = document.getElementById('empTableBody');
+  body.innerHTML = filtered.map(e => {
+    const c = empColor(e.id);
+    const today = nowDate();
+    const todayRec = attData.find(r => r.empId === e.id && r.date === today);
+    let statusBadge = '<span class="badge badge-w">Not marked</span>';
+    if (todayRec) {
+      if (todayRec.status === 'Present') statusBadge = '<span class="badge badge-p">Present</span>';
+      else if (todayRec.status === 'Absent') statusBadge = '<span class="badge badge-a">Absent</span>';
+      else statusBadge = `<span class="badge badge-l">${todayRec.status}</span>`;
+    }
+    const rateColor = e.rate >= 85 ? 'var(--accent)' : e.rate >= 75 ? 'var(--warn)' : 'var(--danger)';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px">
+        <div class="emp-av" style="background:${c.bg};color:${c.tx}">${initials(e.name)}</div>
+        <div><div style="font-weight:500">${e.name}</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">${e.email}</div></div>
+      </div></td>
+      <td class="mono-cell">${e.id}</td>
+      <td>${e.role}</td>
+      <td>${e.dept}</td>
+      <td><span class="badge badge-o" style="font-size:10px">${e.shift}</span></td>
+      <td><div style="display:flex;align-items:center;gap:6px">
+        <div class="progress-bar" style="width:60px;height:5px"><div class="progress-fill" style="width:${e.rate}%;background:${rateColor}"></div></div>
+        <span class="mono-cell" style="font-size:11px">${e.rate}%</span>
+      </div></td>
+      <td>${statusBadge}</td>
+      <td><button class="btn btn-sm" style="font-size:11px" onclick="removeEmployee('${e.id}')">Remove</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;font-family:var(--mono);font-size:12px;color:var(--text3)">No employees found</td></tr>';
+}
+
+function renderDeptProgress() {
+  const depts = ['Operations','Engineering','Maintenance','HR','Security'];
+  const month = nowDate().slice(0,7);
+  const el = document.getElementById('deptProgress');
+  el.innerHTML = depts.map(dept => {
+    const deptEmps = employees.filter(e => e.dept === dept);
+    if (!deptEmps.length) return '';
+    const avg = Math.round(deptEmps.reduce((s,e)=>s+e.rate,0)/deptEmps.length);
+    const color = avg >= 85 ? 'var(--accent)' : avg >= 75 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="progress-row">
+      <div class="progress-label" title="${dept}">${dept}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${avg}%;background:${color}"></div></div>
+      <div class="progress-pct">${avg}%</div>
+    </div>`;
+  }).join('');
+}
+
+function buildShiftChart() {
+  const shifts = { Morning:0, Day:0, Evening:0, Night:0 };
+  employees.forEach(e => { shifts[e.shift] = (shifts[e.shift]||0) + 1; });
+  buildChart('shiftChart', {
+    type: 'doughnut',
+    data: { labels: Object.keys(shifts), datasets: [{ data: Object.values(shifts), backgroundColor:['#1D9E75','#185FA5','#5048B8','#B06A1A'], borderWidth:0 }] },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{ display:false } } }
+  });
+}
+
+function addEmployee() {
+  const name = document.getElementById('empName').value.trim();
+  const id = document.getElementById('empId').value.trim();
+  const role = document.getElementById('empRole').value.trim();
+  const dept = document.getElementById('empDept').value;
+  const shift = document.getElementById('empShift').value.split(' ')[0];
+  const join = document.getElementById('empJoin').value;
+  const email = document.getElementById('empEmail').value.trim();
+
+  if (!name || !id || !role) { showToast('Please fill Name, ID and Role'); return; }
+  if (employees.find(e => e.id === id)) { showToast('Employee ID already exists'); return; }
+
+  employees.push({ id, name, role, dept, shift, join, email, rate: 100 });
+  saveAll();
+  closeModal('modalEmp');
+  showToast(`${name} added successfully`);
+  renderEmployees();
+  // Clear fields
+  ['empName','empId','empRole','empEmail','empJoin'].forEach(f => { const el = document.getElementById(f); if(el) el.value=''; });
+}
+
+function removeEmployee(id) {
+  if (!confirm('Remove this employee and their attendance records?')) return;
+  employees = employees.filter(e => e.id !== id);
+  attData = attData.filter(r => r.empId !== id);
+  saveAll();
+  renderEmployees();
+  showToast('Employee removed');
+}
+
+/* ══════════════════════════════════════
+   ATTENDANCE
+══════════════════════════════════════ */
+function renderAttendancePanel() {
+  // Populate employee selects
+  const opts = '<option value="">All Employees</option>' + employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+  const attEmpSel = document.getElementById('attEmp');
+  if (attEmpSel) attEmpSel.innerHTML = employees.map(e => `<option value="${e.id}">${e.name} (${e.id})</option>`).join('');
+  const logEmpFilter = document.getElementById('logEmpFilter');
+  if (logEmpFilter) logEmpFilter.innerHTML = opts;
+
+  const today = nowDate();
+  document.getElementById('attDate').value = today;
+  const ym = today.slice(0,7);
+  const monthEl = document.getElementById('logMonth');
+  if (monthEl && !monthEl.value) monthEl.value = ym;
+
+  updateAttKPIs();
+  renderLog();
+}
+
+function updateAttVisibility() {
+  const status = document.getElementById('attStatus').value;
+  const mode = document.getElementById('attMode').value;
+  const isPresent = status === 'Present';
+  const isManual = mode === 'manual';
+  const show = isPresent && isManual && !shiftStarted;
+  document.getElementById('manualTimes').style.display = show ? 'grid' : 'none';
+}
+
+function handleAttEntry() {
+  const empId = document.getElementById('attEmp').value;
+  const status = document.getElementById('attStatus').value;
+  const mode = document.getElementById('attMode').value;
+  const selDate = document.getElementById('attDate').value;
+  const reason = document.getElementById('attReason').value || '-';
+
+  if (!empId) { showToast('Please select an employee'); return; }
+  if (!status) { showToast('Please select a status'); return; }
+
+  // Duplicate check
+  if (attData.find(r => r.empId === empId && r.date === selDate)) {
+    showToast('Record for this employee on this date already exists');
+    return;
+  }
+
+  if (status !== 'Present') {
+    attData.push({ empId, date: selDate, status, in:'-', out:'-', inRaw:'-', outRaw:'-', hours:'—', reason });
+    saveAll();
+    showToast('Attendance marked — ' + status);
+    resetAttForm();
+    renderLog();
+    updateAttKPIs();
+    return;
+  }
+
+  const now = nowTime();
+  if (mode === 'auto') {
+    if (!shiftStarted) {
+      document.getElementById('attIn').value = now;
+      shiftStarted = true;
+      shiftStartTime = now;
+      document.getElementById('attMainBtn').innerHTML = `
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        End Shift`;
+      document.getElementById('attClearBtn').style.display = '';
+      document.getElementById('shiftBanner').classList.add('show');
+      document.getElementById('shiftStartDisplay').textContent = 'Started ' + formatAMPM(now);
+      updateAttVisibility();
+      showToast('Shift started at ' + formatAMPM(now));
+    } else {
+      const inT = document.getElementById('attIn').value;
+      const hours = calcHours(inT, now);
+      const emp = getEmp(empId);
+      const ot = calcOT(hours);
+      attData.push({ empId, date: selDate, status, in: formatAMPM(inT), out: formatAMPM(now), inRaw: inT, outRaw: now, hours, ot: ot > 0 ? ot.toFixed(2) : '0', reason });
+      saveAll();
+      showToast('Shift ended — saved');
+      resetAttForm();
+      renderLog();
+      updateAttKPIs();
+    }
+  } else {
+    const inT = document.getElementById('attIn').value;
+    const outT = document.getElementById('attOut').value;
+    if (!inT || !outT) { showToast('Please enter shift in and out times'); return; }
+    const hours = calcHours(inT, outT);
+    const ot = calcOT(hours);
+    attData.push({ empId, date: selDate, status, in: formatAMPM(inT), out: formatAMPM(outT), inRaw: inT, outRaw: outT, hours, ot: ot > 0 ? ot.toFixed(2) : '0', reason });
+    saveAll();
+    showToast('Attendance saved');
+    resetAttForm();
+    renderLog();
+    updateAttKPIs();
+  }
+}
+
+function resetAttForm() {
+  shiftStarted = false;
+  shiftStartTime = null;
+  document.getElementById('attMainBtn').innerHTML = `
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Start Shift`;
+  document.getElementById('attClearBtn').style.display = 'none';
+  document.getElementById('attStatus').value = '';
+  document.getElementById('attReason').value = '';
+  document.getElementById('attIn').value = '';
+  document.getElementById('attOut').value = '';
+  document.getElementById('shiftBanner').classList.remove('show');
+  updateAttVisibility();
+}
+
+function updateAttKPIs() {
+  const today = nowDate();
+  const todayRecs = attData.filter(r => r.date === today);
+  const presentToday = todayRecs.filter(r => r.status === 'Present').length;
+  const absentToday = todayRecs.filter(r => r.status === 'Absent').length;
+  const lateToday = todayRecs.filter(r => {
+    const emp = getEmp(r.empId);
+    return r.status === 'Present' && emp && isLate(r.inRaw, emp.shift);
+  }).length;
+  const month = today.slice(0,7);
+  const totalOT = attData.filter(r => r.date.startsWith(month)).reduce((s,r) => s + (parseFloat(r.ot)||0), 0);
+
+  document.getElementById('attKpiPresent').textContent = presentToday;
+  document.getElementById('attKpiPresentSub').textContent = `of ${employees.length} employees`;
+  document.getElementById('attKpiAbsent').textContent = absentToday;
+  document.getElementById('attKpiLate').textContent = lateToday;
+  document.getElementById('attKpiOT').textContent = totalOT.toFixed(1);
+}
+
+function renderLog() {
+  const month = document.getElementById('logMonth')?.value || nowDate().slice(0,7);
+  const empF = document.getElementById('logEmpFilter')?.value || '';
+  const statF = document.getElementById('logStatusFilter')?.value || '';
+
+  const filtered = attData.filter(r => {
+    const mMatch = !month || r.date.startsWith(month);
+    const eMatch = !empF || r.empId === empF;
+    const sMatch = !statF || r.status === statF;
+    return mMatch && eMatch && sMatch;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  const body = document.getElementById('logBody');
+  const empty = document.getElementById('logEmpty');
+
+  if (!filtered.length) { body.innerHTML = ''; empty.style.display = ''; return; }
+  empty.style.display = 'none';
+
+  body.innerHTML = filtered.map((r,i) => {
+    const emp = getEmp(r.empId);
+    const c = empColor(r.empId);
+    const globalIdx = attData.indexOf(r);
+    let statusBadge = '';
+    if (r.status==='Present') statusBadge = '<span class="badge badge-p">Present</span>';
+    else if (r.status==='Absent') statusBadge = '<span class="badge badge-a">Absent</span>';
+    else if (r.status==='Week Off') statusBadge = '<span class="badge badge-w">Week Off</span>';
+    else statusBadge = '<span class="badge badge-h">' + r.status + '</span>';
+
+    const late = emp && r.status==='Present' && isLate(r.inRaw, emp.shift);
+    const otH = parseFloat(r.ot) > 0;
+
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="emp-av" style="background:${c.bg};color:${c.tx};width:28px;height:28px;font-size:10px">${emp ? initials(emp.name) : '??'}</div>
+        <span style="font-weight:500">${emp?.name || r.empId}</span>
+      </div></td>
+      <td class="mono-cell">${fmt(r.date)}</td>
+      <td>${statusBadge}</td>
+      <td class="mono-cell">${r.in}${late?'<span class="late-badge" style="margin-left:4px">Late</span>':''}</td>
+      <td class="mono-cell">${r.out}</td>
+      <td class="mono-cell">${r.hours !== undefined ? r.hours + (r.hours !== '—' ? ' hrs' : '') : '—'}</td>
+      <td>${otH?`<span class="ot-badge">+${r.ot}h OT</span>`:'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${r.reason||'-'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteRecord(${globalIdx})">Del</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteRecord(idx) {
+  if (!confirm('Remove this record?')) return;
+  attData.splice(idx, 1);
+  saveAll();
+  renderLog();
+  updateAttKPIs();
+  showToast('Record removed');
+}
+
+/* ══════════════════════════════════════
+   LEAVE MANAGEMENT
+══════════════════════════════════════ */
+function renderLeaves() {
+  const pending = leaveData.filter(l => l.status === 'pending');
+  document.getElementById('lvTotal').textContent = leaveData.length;
+  document.getElementById('lvPending').textContent = pending.length;
+  document.getElementById('pendingBadge').textContent = pending.length;
+  document.getElementById('pendingBadge').style.display = pending.length > 0 ? '' : 'none';
+
+  const list = document.getElementById('leaveList');
+  if (!leaveData.length) {
+    list.innerHTML = '<div style="text-align:center;padding:24px;font-family:var(--mono);font-size:12px;color:var(--text3)">No leave requests yet.</div>';
+    return;
+  }
+
+  list.innerHTML = leaveData.map(l => {
+    const emp = getEmp(l.empId);
+    const c = empColor(l.empId);
+    const isPending = l.status === 'pending';
+    const badgeCls = l.status === 'approved' ? 'badge-p' : l.status === 'rejected' ? 'badge-a' : 'badge-l';
+    return `<div class="leave-req">
+      <div class="emp-av" style="background:${c.bg};color:${c.tx};width:34px;height:34px">${emp ? initials(emp.name) : '??'}</div>
+      <div style="flex:1">
+        <div class="leave-emp">${emp?.name || l.empId}</div>
+        <div class="leave-dates">${l.type} · ${fmt(l.from)} → ${fmt(l.to)} · <em style="color:var(--text2)">${l.reason}</em></div>
+      </div>
+      <span class="badge ${badgeCls}">${l.status}</span>
+      ${isPending ? `<div class="leave-actions">
+        <button class="btn btn-sm" style="background:var(--accent-light);color:var(--accent-dark);border-color:rgba(29,158,117,.2)" onclick="approveLeave(${l.id})">Approve</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectLeave(${l.id})">Reject</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Leave balance
+  const balEl = document.getElementById('leaveBalance');
+  balEl.innerHTML = employees.slice(0,6).map(e => {
+    const used = leaveData.filter(l => l.empId === e.id && l.status === 'approved').length * 1.5;
+    const remaining = Math.max(0, policy.leaveAlloc - used);
+    const pct = Math.round((remaining / policy.leaveAlloc) * 100);
+    const color = pct > 50 ? 'var(--accent)' : pct > 25 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="progress-row">
+      <div class="progress-label" title="${e.name}">${e.name.split(' ')[0]}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="progress-pct">${Math.round(remaining)}d</div>
+    </div>`;
+  }).join('');
+}
+
+function approveLeave(id) {
+  const l = leaveData.find(x => x.id === id);
+  if (l) { l.status = 'approved'; saveAll(); renderLeaves(); showToast('Leave approved'); }
+}
+
+function rejectLeave(id) {
+  const l = leaveData.find(x => x.id === id);
+  if (l) { l.status = 'rejected'; saveAll(); renderLeaves(); showToast('Leave rejected'); }
+}
+
+function applyLeave() {
+  const empId = document.getElementById('leaveEmp').value;
+  const from = document.getElementById('leaveFrom').value;
+  const to = document.getElementById('leaveTo').value;
+  const type = document.getElementById('leaveType').value;
+  const reason = document.getElementById('leaveReason').value.trim();
+
+  if (!from || !to) { showToast('Please select dates'); return; }
+  if (from > to) { showToast('From date must be before To date'); return; }
+
+  const newId = Date.now();
+  leaveData.push({ id: newId, empId, from, to, type, reason: reason || 'No reason provided', status: 'pending' });
+  saveAll();
+  closeModal('modalLeave');
+  showToast('Leave request submitted — pending approval');
+  renderLeaves();
+  document.getElementById('leaveFrom').value = '';
+  document.getElementById('leaveTo').value = '';
+  document.getElementById('leaveReason').value = '';
+}
+
+/* ══════════════════════════════════════
+   REPORTS
+══════════════════════════════════════ */
+function renderReports() {
+  buildMonthChart();
+  buildOTChart();
+  renderSummaryTable();
+}
+
+function buildMonthChart() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const rates = [89, 85, 91, 87, 90, 88];
+  const absence = [11, 15, 9, 13, 10, 12];
+  const cc = chartColors();
+  buildChart('monthChart', {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label:'Att %', data: rates, borderColor:'#1D9E75', backgroundColor:'rgba(29,158,117,.1)', fill:true, tension:.4, pointBackgroundColor:'#1D9E75', pointRadius:4, pointHoverRadius:6 },
+        { label:'Absent %', data: absence, borderColor:'#C94040', backgroundColor:'rgba(201,64,64,.08)', fill:true, tension:.4, pointBackgroundColor:'#C94040', pointRadius:3, borderDash:[4,4] }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales: {
+        x:{ grid:{ display:false }, ticks:{ font:{size:11}, color:cc.text } },
+        y:{ min:70, max:100, grid:{ color:cc.grid }, ticks:{ font:{size:10}, color:cc.text, callback:v=>v+'%' } }
+      }
+    }
+  });
+}
+
+function buildOTChart() {
+  const cc = chartColors();
+  buildChart('otChart', {
+    type:'bar',
+    data:{ labels:['Wk 1','Wk 2','Wk 3','Wk 4'], datasets:[{ label:'OT hrs', data:[8,14,11,9], backgroundColor:'#5048B8', borderRadius:5 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ display:false }, ticks:{ font:{size:11}, color:cc.text } }, y:{ grid:{ color:cc.grid }, ticks:{ font:{size:10}, color:cc.text }, beginAtZero:true } } }
+  });
+}
+
+function renderSummaryTable() {
+  const month = nowDate().slice(0,7);
+  const body = document.getElementById('summaryBody');
+  body.innerHTML = employees.map(e => {
+    const recs = attData.filter(r => r.empId === e.id && r.date.startsWith(month));
+    const present = recs.filter(r => r.status==='Present').length;
+    const absent = recs.filter(r => r.status==='Absent').length;
+    const leave = recs.filter(r => ['Week Off','Government Holiday','Festival'].includes(r.status)).length;
+    const late = recs.filter(r => r.status==='Present' && isLate(r.inRaw, e.shift)).length;
+    const ot = recs.reduce((s,r)=>s+(parseFloat(r.ot)||0),0).toFixed(1);
+    const rate = (present + absent) > 0 ? Math.round(present/(present+absent)*100) : '-';
+    const c = empColor(e.id);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="emp-av" style="background:${c.bg};color:${c.tx};width:28px;height:28px;font-size:10px">${initials(e.name)}</div>
+        <span style="font-weight:500">${e.name}</span>
+      </div></td>
+      <td style="color:var(--text2)">${e.dept}</td>
+      <td style="color:var(--accent);font-weight:500">${present}</td>
+      <td style="color:var(--danger)">${absent}</td>
+      <td style="color:var(--warn)">${leave}</td>
+      <td>${late > 0 ? `<span class="late-badge">${late}</span>` : '0'}</td>
+      <td>${ot > 0 ? `<span class="ot-badge">+${ot}</span>` : '0'}</td>
+      <td><span class="badge ${rate >= 85 ? 'badge-p' : rate >= 75 ? 'badge-l' : 'badge-a'}">${rate}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════ */
+function loadSettings() {
+  document.getElementById('setShiftHrs').value = policy.shiftHrs;
+  document.getElementById('setLateMins').value = policy.lateMins;
+  document.getElementById('setOTHrs').value = policy.otHrs;
+  document.getElementById('setLeaveAlloc').value = policy.leaveAlloc;
+  document.getElementById('setOrgName').value = policy.orgName;
+}
+
+function savePolicy() {
+  policy.shiftHrs = parseInt(document.getElementById('setShiftHrs').value) || 8;
+  policy.lateMins = parseInt(document.getElementById('setLateMins').value) || 15;
+  policy.otHrs = parseInt(document.getElementById('setOTHrs').value) || 8;
+  policy.leaveAlloc = parseInt(document.getElementById('setLeaveAlloc').value) || 18;
+  policy.orgName = document.getElementById('setOrgName').value || 'WorkForce Pro';
+  saveAll();
+  showToast('Policy saved successfully');
+}
+
+function setTheme(el) {
+  document.querySelectorAll('.theme-sw').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  const color = el.dataset.color;
+  const dark = el.dataset.dark;
+  document.documentElement.style.setProperty('--accent', color);
+  document.documentElement.style.setProperty('--accent-dark', dark);
+  showToast('Theme updated');
+}
+
+function clearAllData() {
+  if (!confirm('Delete ALL attendance and leave records? Employees will be kept.')) return;
+  attData = [];
+  leaveData = [];
+  saveAll();
+  renderDashboard();
+  showToast('All attendance data cleared');
+}
+
+/* ══════════════════════════════════════
+   EXPORT — PDF
+══════════════════════════════════════ */
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const month = nowDate().slice(0,7);
+  const filtered = attData.filter(r => r.date.startsWith(month)).sort((a,b) => a.date.localeCompare(b.date));
+  const pageW = doc.internal.pageSize.getWidth();
+
+  // Header
+  doc.setFillColor(29,158,117);
+  doc.rect(0, 0, pageW, 36, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(15); doc.setFont('helvetica','bold');
+  doc.text(policy.orgName, 14, 14);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(`Attendance Report · ${month} · Generated: ${new Date().toLocaleDateString('en-IN')}`, 14, 24);
+  doc.text(`Total employees: ${employees.length}`, 14, 30);
+
+  // Stats
+  const present = filtered.filter(r=>r.status==='Present').length;
+  const absent = filtered.filter(r=>r.status==='Absent').length;
+  const leave = filtered.filter(r=>!['Present','Absent'].includes(r.status)).length;
+  const rate = present+absent > 0 ? Math.round(present/(present+absent)*100) : 0;
+
+  let sx = 14;
+  [[filtered.length,'Total'],[present,'Present'],[absent,'Absent'],[rate+'%','Att. Rate']].forEach(([v,k]) => {
+    doc.setFillColor(235,245,240); doc.roundedRect(sx, 42, 42, 18, 3, 3, 'F');
+    doc.setFontSize(16); doc.setFont('helvetica','bold'); doc.setTextColor(29,100,70);
+    doc.text(String(v), sx+21, 53, {align:'center'});
+    doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(100,110,105);
+    doc.text(k.toUpperCase(), sx+21, 57, {align:'center'});
+    sx += 46;
+  });
+
+  // Table header
+  const cols = [14,36,65,88,108,128,150,172];
+  const headers = ['Date','Employee','Status','In','Out','Hours','OT','Remarks'];
+  let y = 70;
+  doc.setFillColor(235,245,240); doc.rect(14, y-5, pageW-28, 10, 'F');
+  doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(80,90,85);
+  headers.forEach((h,i) => doc.text(h, cols[i], y));
+  y += 8;
+
+  // Rows
+  doc.setFont('helvetica','normal');
+  filtered.forEach((r,idx) => {
+    if (y > 270) { doc.addPage(); y = 20; }
+    if (idx%2===0) { doc.setFillColor(250,252,251); doc.rect(14, y-4, pageW-28, 9, 'F'); }
+    const emp = getEmp(r.empId);
+    doc.setFontSize(8); doc.setTextColor(40,40,40);
+    doc.text(fmt(r.date), cols[0], y);
+    doc.text((emp?.name || r.empId).slice(0,16), cols[1], y);
+    doc.text(r.status.slice(0,10), cols[2], y);
+    doc.text(r.in, cols[3], y);
+    doc.text(r.out, cols[4], y);
+    doc.text(r.hours !== undefined ? String(r.hours) : '—', cols[5], y);
+    doc.text(r.ot && parseFloat(r.ot) > 0 ? '+'+r.ot+'h' : '—', cols[6], y);
+    doc.text((r.reason||'-').slice(0,16), cols[7], y);
+    y += 9;
+  });
+
+  doc.setTextColor(160,160,160); doc.setFontSize(7);
+  doc.text('Generated by WorkForce Pro · ' + policy.orgName, 14, doc.internal.pageSize.getHeight()-8);
+
+  doc.save(`Attendance_${month}.pdf`);
+  showToast('PDF exported successfully');
+}
+
+/* ══════════════════════════════════════
+   EXPORT — EXCEL
+══════════════════════════════════════ */
+function exportExcel() {
+  const month = nowDate().slice(0,7);
+  const filtered = attData.filter(r => r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+
+  const rows = [['Date','Employee ID','Employee Name','Department','Role','Status','Shift In','Shift Out','Hours','Overtime','Remarks']];
+  filtered.forEach(r => {
+    const emp = getEmp(r.empId);
+    rows.push([fmt(r.date), r.empId, emp?.name||'', emp?.dept||'', emp?.role||'', r.status, r.in, r.out, r.hours||'', r.ot||'0', r.reason||'']);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [14,12,18,14,14,12,12,12,10,10,18].map(w=>({wch:w}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+
+  // Summary sheet
+  const sumRows = [['Employee','Department','Role','Present','Absent','Leave','Late','OT hrs','Rate%']];
+  employees.forEach(e => {
+    const recs = attData.filter(r => r.empId === e.id && r.date.startsWith(month));
+    const present = recs.filter(r=>r.status==='Present').length;
+    const absent = recs.filter(r=>r.status==='Absent').length;
+    const leave = recs.filter(r=>!['Present','Absent'].includes(r.status)).length;
+    const late = recs.filter(r=>r.status==='Present'&&isLate(r.inRaw,e.shift)).length;
+    const ot = recs.reduce((s,r)=>s+(parseFloat(r.ot)||0),0).toFixed(1);
+    const rate = present+absent>0 ? Math.round(present/(present+absent)*100) : 0;
+    sumRows.push([e.name, e.dept, e.role, present, absent, leave, late, ot, rate+'%']);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(sumRows);
+  XLSX.utils.book_append_sheet(wb, ws2, 'Summary');
+
+  XLSX.writeFile(wb, `Attendance_${month}.xlsx`);
+  showToast('Excel exported successfully');
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+(function init() {
+  // Set today's date in pageSub
+  document.getElementById('pageSub').textContent = pageMeta.dashboard.sub();
+  // Init date input
+  const dateEl = document.getElementById('attDate');
+  if (dateEl) dateEl.value = nowDate();
+  // Render dashboard
+  renderDashboard();
+  // Mark active theme swatch
+  document.querySelectorAll('.theme-sw')[0]?.classList.add('active');
+})();
+</script>
+</body>
+</html>
